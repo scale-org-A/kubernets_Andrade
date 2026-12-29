@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-usuarios
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-usuarios
+  template:
+    metadata:
+      labels:
+        app: mysql-usuarios
+    spec:
+      containers:
+        - image: mysql:8
+          name: mysql-usuarios
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "root123"
+            - name: MYSQL_DATABASE
+              value: "sysdb_2025"
+          volumeMounts:
+            - name: data-mysql
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: data-mysql
+          hostPath:
+            path: /var/lib/mysql
+            type: DirectoryOrCreate

@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  mysql-usuarios:
+    image: mysql:8.0
+    container_name: mysql-usuarios
+    environment:
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - mysql-usuarios-data:/var/lib/mysql
+    networks:
+      - microservices-network
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  micro-usuarios:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: micro-usuarios
+    ports:
+      - "${SERVER_PORT}:${SERVER_PORT}"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-usuarios:3306/${MYSQL_DATABASE}?allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - SERVER_PORT=${SERVER_PORT}
+    depends_on:
+      mysql-usuarios:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+volumes:
+  mysql-usuarios-data:
+    name: mysql-usuarios-data
+
+networks:
+  microservices-network:
+    name: microservices-network
+    external: true 

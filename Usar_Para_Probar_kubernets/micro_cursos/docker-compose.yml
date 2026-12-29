@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  micro-cursos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: micro-cursos
+    ports:
+      - "${SERVER_PORT}:${SERVER_PORT}"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-cursos:${POSTGRES_PORT}/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SERVER_PORT=${SERVER_PORT}
+      - USUARIOS_SERVICE_URL=http://micro-usuarios:8004
+    depends_on:
+      - postgres-cursos
+    networks:
+      - microservices-network
+
+  postgres-cursos:
+    image: postgres:15-alpine
+    container_name: postgres-cursos
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres-cursos-data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+
+volumes:
+  postgres-cursos-data:
+    name: postgres-cursos-data
+
+networks:
+  microservices-network:
+    name: microservices-network
+    external: true 
